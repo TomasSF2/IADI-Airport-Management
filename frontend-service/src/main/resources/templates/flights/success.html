@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Flight Created Successfully</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card shadow">
+                    <div class="card-body text-center py-5">
+                        <div class="mb-4">
+                            <span class="display-1 text-success">✓</span>
+                        </div>
+                        <h2 class="card-title mb-3">Flight Created Successfully!</h2>
+                        <p class="card-text text-muted mb-4">
+                            Flight <strong><span th:text="${flightNumber}">FL123</span></strong> has been scheduled and is now available for bookings.
+                        </p>
+                        <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
+                            <a th:href="@{/web}" class="btn btn-primary px-4 gap-3">Back to Home</a>
+                            <a th:href="@{/web/flights/create}" class="btn btn-outline-secondary px-4">Create Another Flight</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

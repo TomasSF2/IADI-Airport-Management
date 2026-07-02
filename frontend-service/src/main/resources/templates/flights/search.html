@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Search Flights</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white text-center">
+                    <h3 class="mb-0">Search Flights</h3>
+                </div>
+                <div class="card-body">
+                    <!-- Shared datalist for airport inputs -->
+                    <datalist id="airports-list">
+                        <option th:each="entry : ${airports}"
+                                th:value="${entry.key}"
+                                th:text="${entry.value}">
+                        </option>
+                    </datalist>
+
+                    <form th:action="@{/web/flights}" th:object="${search}" method="get">
+                        <div class="mb-3">
+                            <label for="origin" class="form-label">
+                                Origin Airport
+                            </label>
+
+                            <input type="text"
+                                   th:field="*{origin}"
+                                   class="form-control"
+                                   th:classappend="${#fields.hasErrors('origin')} ? ' is-invalid'"
+                                   list="airports-list"
+                                   placeholder="Type name or code (e.g. LIS)"
+                                   autocomplete="off">
+
+                            <div class="invalid-feedback"
+                                th:if="${#fields.hasErrors('origin')}"
+                                th:errors="*{origin}">
+                                Origin error
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="destination" class="form-label">
+                                Destination Airport
+                            </label>
+
+                            <input type="text"
+                                   th:field="*{destination}"
+                                   class="form-control"
+                                   th:classappend="${#fields.hasErrors('destination')} ? ' is-invalid'"
+                                   list="airports-list"
+                                   placeholder="Type name or code (e.g. CDG)"
+                                   autocomplete="off">
+
+                            <div class="invalid-feedback"
+                                 th:if="${#fields.hasErrors('destination')}"
+                                 th:errors="*{destination}">
+                                Destination error
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="date" class="form-label">
+                                Travel Date
+                            </label>
+                            <input type="date"
+                                   id="date"
+                                   th:field="*{date}"
+                                   class="form-control"
+                                   th:classappend="${#fields.hasErrors('date')} ? ' is-invalid'"
+                                    required />
+
+                            <div class="invalid-feedback"
+                                 th:if="${#fields.hasErrors('date')}"
+                                 th:errors="*{date}">
+                                Date error
+                            </div>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary">Search</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

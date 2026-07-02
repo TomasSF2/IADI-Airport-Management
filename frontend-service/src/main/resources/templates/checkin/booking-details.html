@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Booking Details</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="mb-3">
+        <a th:href="@{/web/checkin/bookings}" class="btn btn-outline-secondary btn-sm">&larr;
+            Back to Booking Lookup
+        </a>
+    </div>
+
+    <!-- Flash messages -->
+    <div th:if="${successMessage}"
+         class="alert alert-success alert-dismissible fade show"
+         role="alert"
+    >
+        <span th:text="${successMessage}">
+            Success
+        </span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div th:if="${errorMessage}"
+         class="alert alert-danger alert-dismissible fade show"
+         role="alert"
+    >
+        <span th:text="${errorMessage}">
+            Error
+        </span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- Booking summary -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+            <h4 class="mb-0">Booking Details</h4>
+            <span th:text="${booking.status}"
+                  th:class="${booking.status.name() == 'CONFIRMED'} ? 'badge bg-success fs-6' : (${booking.status.name() == 'CHECKED_IN'} ? 'badge bg-primary fs-6' : 'badge bg-danger fs-6')">
+                CONFIRMED
+            </span>
+        </div>
+
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-3">Booking ID</dt>
+                <dd class="col-sm-9 font-monospace small" th:text="${booking.id}">uuid</dd>
+
+                <dt class="col-sm-3">Travel Date</dt>
+                <dd class="col-sm-9" th:text="${booking.travelDate}">2026-01-01</dd>
+
+                <dt class="col-sm-3">Created By</dt>
+                <dd class="col-sm-9" th:text="${booking.createdByUsername}">username</dd>
+
+                <dt class="col-sm-3">Created At</dt>
+                <dd class="col-sm-9" th:text="${#temporals.format(booking.createdAt, 'yyyy-MM-dd HH:mm')}">2026-01-01 10:00</dd>
+
+                <dt class="col-sm-3">Flight</dt>
+                <dd class="col-sm-9" th:text="${flight.flightNumber}">TP123</dd>
+
+                <dt class="col-sm-3">Route</dt>
+                <dd class="col-sm-9"
+                    th:text="${flight.departureAirportCode} + ' → ' + ${flight.arrivalAirportCode}">
+                    LIS → CDG
+                </dd>
+
+                <dt class="col-sm-3">Departure</dt>
+                <dd class="col-sm-9" th:text="${flight.schedule.plannedDeparture}">08:00</dd>
+
+                <dt class="col-sm-3">Arrival</dt>
+                <dd class="col-sm-9" th:text="${flight.schedule.plannedArrival}">11:30</dd>
+            </dl>
+        </div>
+    </div>
+
+    <!-- Tickets with seat assignment -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-secondary text-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">
+                Tickets (<span th:text="${#lists.size(booking.tickets)}">0</span>)
+            </h5>
+            <span th:if="${booking.status.name() == 'CHECKED_IN'}"
+                  class="badge bg-light text-dark">
+                All passengers checked in
+            </span>
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                <tr>
+                    <th>Passenger</th>
+                    <th>Class</th>
+                    <th>Price Paid</th>
+                    <th>Seat</th>
+                    <th th:if="${booking.status.name() != 'CANCELLED'}">
+                        Action
+                    </th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="ticket : ${booking.tickets}">
+                    <td>
+                        <a th:href="@{/web/checkin/passengers/{id}(id=${ticket.passengerId})}"
+                           th:text="${passengerNames[ticket.passengerId] ?: ticket.passengerId}"
+                           class="text-decoration-none">
+                            Passenger
+                        </a>
+                    </td>
+                    <td th:text="${ticket.travelClass}">ECONOMY</td>
+                    <td th:text="${ticket.pricePaid} + ' €'">100.00 €</td>
+                    <td>
+                        <span th:if="${ticket.seatNumber != null}"
+                              class="badge bg-success"
+                              th:text="${ticket.seatNumber}">12A</span>
+                        <span th:if="${ticket.seatNumber == null}"
+                              class="text-muted fst-italic">Not assigned</span>
+                    </td>
+
+                    <td th:if="${booking.status.name() != 'CANCELLED'}">
+                        <!-- Assign / Reassign seat form -->
+                        <form th:action="@{/web/checkin/bookings/{id}/assign-seat(id=${booking.id})}"
+                              method="post"
+                              class="d-flex gap-2 align-items-center">
+                            <input type="hidden" name="ticketId" th:value="${ticket.id}"/>
+                            <input type="text"
+                                   name="seatNumber"
+                                   class="form-control form-control-sm"
+                                   style="width: 90px;"
+                                   placeholder="e.g. 14A"
+                                   th:value="${ticket.seatNumber ?: ''}"
+                                   required
+                                   pattern="[0-9]{1,3}[A-Z]"
+                                   title="Row number followed by letter, e.g. 14A"/>
+                            <button type="submit"
+                                    th:text="${ticket.seatNumber == null} ? 'Check In' : 'Reassign'"
+                                    th:class="${ticket.seatNumber == null} ? 'btn btn-sm btn-primary' : 'btn btn-sm btn-outline-secondary'">
+                                Check In
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

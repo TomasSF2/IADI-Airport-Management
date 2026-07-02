@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Baggage Management</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="mb-1">Baggage Management</h1>
+            <p class="text-muted mb-0">Declare registered baggage as dropped or collected.</p>
+        </div>
+    </div>
+
+    <div th:if="${claims.empty}" class="alert alert-info">
+        There are no baggage claims to handle yet.
+    </div>
+
+    <div th:each="entry : ${claims}" class="card shadow-sm mb-4">
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+            <div>
+                <strong th:text="${entry.flight.flightNumber}">TP101</strong>
+                <span th:text="${entry.flight.departureAirportCode} + ' to ' + ${entry.flight.arrivalAirportCode}">LIS to CDG</span>
+                <small class="d-block">
+                    Booking: <span class="font-monospace" th:text="${entry.claim.bookingId}">booking-id</span>
+                </small>
+            </div>
+            <span th:classappend="${entry.claim.receiptIssued ? 'badge bg-success' : 'badge bg-warning text-dark'}"
+                  th:text="${entry.claim.receiptIssued ? 'Claim dropped' : 'Awaiting drop'}">
+                Claim status
+            </span>
+        </div>
+
+        <div class="card-body">
+            <div th:if="${entry.claim.items.empty}" class="alert alert-warning mb-0">
+                This claim has no registered baggage items.
+            </div>
+
+            <div th:unless="${entry.claim.items.empty}" class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                    <tr>
+                        <th>Tag Number</th>
+                        <th>Item Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="item : ${entry.claim.items}">
+                        <td class="font-monospace fw-semibold" th:text="${item.tagNumber}">BAG123</td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${item.status.name() == 'REGISTERED' ? ' bg-secondary' :
+                                                   item.status.name() == 'DROPPED' ? ' bg-primary' :
+                                                   item.status.name() == 'CLAIMED' ? ' bg-success' :
+                                                   item.status.name() == 'LOST' ? ' bg-danger' : ' bg-info'}"
+                                  th:text="${item.status.name() == 'CLAIMED' ? 'COLLECTED' : item.status}">REGISTERED</span>
+                        </td>
+                        <td class="text-end">
+                            <form th:if="${item.status.name() != 'DROPPED' and item.status.name() != 'CLAIMED'}"
+                                  th:action="@{/web/baggage/items/{itemId}/status(itemId=${item.id})}"
+                                  method="post"
+                                  class="d-inline">
+                                <input type="hidden" name="status" value="DROPPED">
+                                <button type="submit" class="btn btn-sm btn-primary">Declare dropped</button>
+                            </form>
+
+                            <form th:if="${item.status.name() != 'CLAIMED'}"
+                                  th:action="@{/web/baggage/items/{itemId}/status(itemId=${item.id})}"
+                                  method="post"
+                                  class="d-inline"
+                                  onsubmit="return confirm('Confirm this baggage item was collected?');">
+                                <input type="hidden" name="status" value="CLAIMED">
+                                <button type="submit" class="btn btn-sm btn-success">Declare collected</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Update Flight Status</title>
+</head>
+<body>
+<div layout:fragment="content">
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <div class="card shadow">
+                <div class="card-header bg-warning text-dark text-center">
+                    <h3 class="mb-0">Update Flight Status</h3>
+                </div>
+
+                <div class="card-body">
+
+                    <h5 class="mb-3">Flight Details</h5>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Flight Number</label>
+                            <input type="text"
+                                   class="form-control"
+                                   th:value="${flight.flightNumber}"
+                                   readonly>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Airline</label>
+                            <input type="text"
+                                   class="form-control"
+                                   th:value="${flight.airlineIataCode}"
+                                   readonly>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Aircraft Type ID</label>
+                            <input type="text"
+                                   class="form-control"
+                                   th:value="${flight.aircraftTypeId}"
+                                   readonly>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Current Status</label>
+                            <input type="text"
+                                   class="form-control"
+                                   th:value="${flight.status}"
+                                   readonly>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Departure Airport</label>
+                            <input type="text"
+                                   class="form-control"
+                                   th:value="${flight.departureAirportCode}"
+                                   readonly>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Arrival Airport</label>
+                            <input type="text"
+                                   class="form-control"
+                                   th:value="${flight.arrivalAirportCode}"
+                                   readonly>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Planned Departure</label>
+                            <input type="text"
+                                   class="form-control"
+                                   th:value="${flight.schedule.plannedDeparture}"
+                                   readonly>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Planned Arrival</label>
+                            <input type="text"
+                                   class="form-control"
+                                   th:value="${flight.schedule.plannedArrival}"
+                                   readonly>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Days of Operation</label>
+
+                        <div class="form-control bg-light">
+                            <span th:each="day : ${flight.schedule.daysOfOperations}"
+                                  class="badge bg-secondary me-1"
+                                  th:text="${#strings.substring(day.toString(), 0, 3)}">
+                                MON
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Intermediate Stops</label>
+
+                        <div class="form-control bg-light"
+                             th:if="${!#lists.isEmpty(flight.intermediateStops)}">
+                            <span th:each="stop : ${flight.intermediateStops}"
+                                  class="badge bg-info text-dark me-1"
+                                  th:text="${stop.stopOrder + '. ' + stop.airportCode}">
+                                1. CDG
+                            </span>
+                        </div>
+
+                        <input th:if="${#lists.isEmpty(flight.intermediateStops)}"
+                               type="text"
+                               class="form-control"
+                               value="No intermediate stops"
+                               readonly>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Amenities</label>
+
+                        <div class="form-control bg-light"
+                             th:if="${!#lists.isEmpty(flight.amenities)}">
+                            <span th:each="amenity : ${flight.amenities}"
+                                  class="badge bg-primary me-1"
+                                  th:text="${amenity.name}">
+                                Amenity ID
+                            </span>
+                        </div>
+
+                        <input th:if="${#lists.isEmpty(flight.amenities)}"
+                               type="text"
+                               class="form-control"
+                               value="No amenities"
+                               readonly>
+                    </div>
+
+                    <hr>
+
+                    <h5 class="mb-3">Change Status</h5>
+
+                    <form th:action="@{/web/admin/flights/{id}(id=${flight.id})}"
+                          method="post">
+
+                        <input type="hidden" name="_method" value="patch">
+
+                        <div class="d-flex gap-2 flex-wrap mb-4">
+
+                            <input type="radio"
+                                   class="btn-check"
+                                   name="status"
+                                   id="statusScheduled"
+                                   value="SCHEDULED"
+                                   autocomplete="off"
+                                   th:checked="${flight.status == 'SCHEDULED'}">
+
+                            <label class="btn btn-outline-secondary"
+                                   for="statusScheduled">
+                                Scheduled
+                            </label>
+
+
+                            <input type="radio"
+                                   class="btn-check"
+                                   name="status"
+                                   id="statusDelayed"
+                                   value="DELAYED"
+                                   autocomplete="off"
+                                   th:checked="${flight.status == 'DELAYED'}">
+
+                            <label class="btn btn-outline-warning"
+                                   for="statusDelayed">
+                                Delayed
+                            </label>
+
+
+                            <input type="radio"
+                                   class="btn-check"
+                                   name="status"
+                                   id="statusBoarding"
+                                   value="BOARDING"
+                                   autocomplete="off"
+                                   th:checked="${flight.status == 'BOARDING'}">
+
+                            <label class="btn btn-outline-info"
+                                   for="statusBoarding">
+                                Boarding
+                            </label>
+
+
+                            <input type="radio"
+                                   class="btn-check"
+                                   name="status"
+                                   id="statusDeparted"
+                                   value="DEPARTED"
+                                   autocomplete="off"
+                                   th:checked="${flight.status == 'DEPARTED'}">
+
+                            <label class="btn btn-outline-primary"
+                                   for="statusDeparted">
+                                Departed
+                            </label>
+
+
+                            <input type="radio"
+                                   class="btn-check"
+                                   name="status"
+                                   id="statusArrived"
+                                   value="ARRIVED"
+                                   autocomplete="off"
+                                   th:checked="${flight.status == 'ARRIVED'}">
+
+                            <label class="btn btn-outline-success"
+                                   for="statusArrived">
+                                Arrived
+                            </label>
+
+
+                            <input type="radio"
+                                   class="btn-check"
+                                   name="status"
+                                   id="statusCancelled"
+                                   value="CANCELLED"
+                                   autocomplete="off"
+                                   th:checked="${flight.status == 'CANCELLED'}">
+
+                            <label class="btn btn-outline-danger"
+                                   for="statusCancelled">
+                                Cancelled
+                            </label>
+
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-warning">
+                                Update Status
+                            </button>
+
+                            <a th:href="@{/web/admin/flights}" class="btn btn-secondary">
+                                Back to Flight Management
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

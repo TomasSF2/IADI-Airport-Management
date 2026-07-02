@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>My Baggage</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="mb-1">My Baggage</h1>
+            <p class="text-muted mb-0">Open a baggage claim for checked-in bookings and register baggage tag numbers.</p>
+        </div>
+        <a th:href="@{/web/bookings/my}" class="btn btn-outline-secondary btn-sm">Back to bookings</a>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-dark text-white">
+            <h4 class="mb-0">Checked-in bookings ready for baggage</h4>
+        </div>
+        <div class="card-body">
+            <div th:if="${checkedInBookings.empty}" class="alert alert-info mb-0">
+                You do not have any checked-in bookings available for baggage claims yet.
+            </div>
+
+            <div th:unless="${checkedInBookings.empty}" class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                    <tr>
+                        <th>Travel Date</th>
+                        <th>Flight</th>
+                        <th>Route</th>
+                        <th>Booking</th>
+                        <th>Baggage Claim</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="entry : ${checkedInBookings}">
+                        <td th:text="${entry.booking.travelDate}">2026-05-10</td>
+                        <td th:text="${entry.flight.flightNumber}">TP101</td>
+                        <td th:text="${entry.flight.departureAirportCode} + ' to ' + ${entry.flight.arrivalAirportCode}">LIS to CDG</td>
+                        <td>
+                            <a th:href="@{/web/bookings/{id}(id=${entry.booking.id})}" class="font-monospace small" th:text="${entry.booking.id}">booking-id</a>
+                        </td>
+                        <td>
+                            <form th:if="${entry.claim == null}"
+                                  th:action="@{/web/baggage/claims}"
+                                  method="post"
+                                  class="d-inline">
+                                <input type="hidden" name="bookingId" th:value="${entry.booking.id}">
+                                <input type="hidden" name="flightId" th:value="${entry.booking.flightId}">
+                                <button type="submit" class="btn btn-sm btn-primary">Open claim</button>
+                            </form>
+                            <span th:if="${entry.claim != null}" class="badge bg-success">Claim already opened</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mb-0">My claims</h2>
+    </div>
+
+    <div th:if="${claims.empty}" class="alert alert-info">
+        No baggage claims have been opened yet.
+    </div>
+
+    <div th:each="entry : ${claims}" class="card shadow-sm mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div>
+                <strong th:text="${entry.flight.flightNumber}">TP101</strong>
+                <span class="text-muted" th:text="${entry.flight.departureAirportCode} + ' to ' + ${entry.flight.arrivalAirportCode}">LIS to CDG</span>
+                <small class="d-block text-muted">
+                    Booking: <span class="font-monospace" th:text="${entry.claim.bookingId}">booking-id</span>
+                </small>
+            </div>
+            <span th:classappend="${entry.claim.receiptIssued ? 'badge bg-success' : 'badge bg-warning text-dark'}"
+                  th:text="${entry.claim.receiptIssued ? 'Dropped/receipt issued' : 'Open for item registration'}">
+                Status
+            </span>
+        </div>
+        <div class="card-body">
+            <div th:if="${entry.claim.items.empty}" class="alert alert-warning">
+                No baggage items registered yet. Add the tag number printed on the baggage label.
+            </div>
+
+            <div th:unless="${entry.claim.items.empty}" class="table-responsive mb-3">
+                <table class="table table-sm table-striped align-middle">
+                    <thead>
+                    <tr>
+                        <th>Tag Number</th>
+                        <th>Status</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="item : ${entry.claim.items}">
+                        <td class="font-monospace fw-semibold" th:text="${item.tagNumber}">BAG123</td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${item.status.name() == 'REGISTERED' ? ' bg-secondary' :
+                                                   item.status.name() == 'DROPPED' ? ' bg-primary' :
+                                                   item.status.name() == 'CLAIMED' ? ' bg-success' :
+                                                   item.status.name() == 'LOST' ? ' bg-danger' : ' bg-info'}"
+                                  th:text="${item.status.name() == 'CLAIMED' ? 'COLLECTED' : item.status}">REGISTERED</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <form th:if="${!entry.claim.receiptIssued}"
+                  th:action="@{/web/baggage/claims/{claimId}/items(claimId=${entry.claim.id})}"
+                  method="post"
+                  class="row g-2 align-items-end">
+                <div class="col-md-8">
+                    <label class="form-label fw-semibold">Baggage tag number</label>
+                    <input type="text" name="tagNumber" class="form-control" placeholder="Example: TP-LIS-0001" required>
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-primary w-100">Add item</button>
+                </div>
+            </form>
+
+            <div th:if="${entry.claim.receiptIssued}" class="text-muted small">
+                This claim has already been dropped. New items cannot be added to it.
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

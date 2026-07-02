@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Passenger Lookup</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <h2>Passenger Lookup</h2>
+    <p class="text-muted">Search for passengers by name or email to assist them.</p>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form th:action="@{/web/checkin/passengers}" method="get">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-5">
+                        <label for="name" class="form-label">Name</label>
+                        <input type="text" class="form-control" id="name" name="name"
+                               th:value="${searchName}" placeholder="e.g. John">
+                    </div>
+
+                    <div class="col-md-5">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="email" name="email"
+                               th:value="${searchEmail}" placeholder="e.g. passenger@example.com">
+                    </div>
+
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">Search</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div th:if="${passengers != null}">
+        <div th:if="${passengers.empty}" class="alert alert-info">
+            No passengers found matching your search criteria.
+        </div>
+
+        <div th:if="${!passengers.empty}">
+            <h5 class="mb-3">Results (<span th:text="${#lists.size(passengers)}">0</span> found)</h5>
+            <div class="table-responsive">
+                <table class="table table-hover table-bordered align-middle">
+                    <thead class="table-dark">
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    <tr th:each="passenger : ${passengers}">
+                        <td th:text="${passenger.name}">John Doe</td>
+                        <td th:text="${passenger.email}">john@example.com</td>
+                        <td>
+                            <a th:href="@{/web/checkin/passengers/{id}(id=${passenger.id})}"
+                               class="btn btn-sm btn-outline-primary">View Details</a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

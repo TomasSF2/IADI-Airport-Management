@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+  <title>Journey Details</title>
+</head>
+<body>
+<div layout:fragment="content">
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Journey Details</h1>
+
+    <a th:href="@{/web/journeys/my}" class="btn btn-secondary">
+      Back to My Journeys
+    </a>
+  </div>
+
+  <div class="card shadow-sm mb-4">
+    <div class="card-header bg-dark text-white">
+      <strong>Journey Summary</strong>
+    </div>
+
+    <div class="card-body">
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <p class="mb-1 text-muted">Journey ID</p>
+          <p th:text="${journey.id}">Journey ID</p>
+        </div>
+
+        <div class="col-md-6">
+          <p class="mb-1 text-muted">Current Status</p>
+          <span th:text="${journey.status}"
+                class="badge"
+                th:classappend="${
+                              journey.status.name() == 'COMPLETED' ? ' bg-success' :
+                              journey.status.name() == 'CANCELLED' ? ' bg-danger' :
+                              journey.status.name() == 'IN_FLIGHT' ? ' bg-primary' :
+                              journey.status.name() == 'ARRIVED' ? ' bg-info text-dark' :
+                              journey.status.name() == 'CHECKED_IN' ? ' bg-warning text-dark' :
+                              journey.status.name() == 'BAGGAGE_DROPPED' ? ' bg-secondary' :
+                              ' bg-light text-dark'
+                          }">
+                        Status
+                    </span>
+        </div>
+      </div>
+
+      <hr>
+
+      <div class="row mb-3">
+        <div class="col-md-4">
+          <p class="mb-1 text-muted">Travel Date</p>
+          <p th:text="${#temporals.format(journey.travelDate, 'yyyy-MM-dd')}">
+            2026-05-10
+          </p>
+        </div>
+
+        <div class="col-md-4">
+          <p class="mb-1 text-muted">Created At</p>
+          <p th:text="${#temporals.format(journey.createdAt, 'yyyy-MM-dd HH:mm:ss')}">
+            2026-05-10 04:12:59
+          </p>
+        </div>
+
+        <div class="col-md-4">
+          <p class="mb-1 text-muted">Flight Number</p>
+          <p th:text="${journey.flightNumber ?: 'Not available'}">
+            TP101
+          </p>
+        </div>
+      </div>
+      <hr>
+
+      <div class="row">
+        <div class="col-md-4">
+          <p class="mb-1 text-muted">Booking ID</p>
+          <p th:text="${journey.bookingId}">Booking ID</p>
+        </div>
+
+        <div class="col-md-4">
+          <p class="mb-1 text-muted">Passenger ID</p>
+          <p th:text="${journey.passengerId}">Passenger ID</p>
+        </div>
+
+        <div class="col-md-4">
+          <p class="mb-1 text-muted">Flight ID</p>
+          <p th:text="${journey.flightId}">Flight ID</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-header bg-dark text-white">
+      <strong>Journey History</strong>
+    </div>
+
+    <div class="card-body">
+
+      <div th:if="${#lists.isEmpty(journey.history)}" class="alert alert-info mb-0">
+        No journey history available.
+      </div>
+
+      <div th:unless="${#lists.isEmpty(journey.history)}" class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+          <thead class="table-light">
+          <tr>
+            <th>Status Reached</th>
+            <th>Timestamp</th>
+          </tr>
+          </thead>
+
+          <tbody>
+          <tr th:each="historyEntry : ${journey.history}">
+            <td>
+                            <span th:text="${historyEntry.stateReached}"
+                                  class="badge"
+                                  th:classappend="${
+                                      historyEntry.stateReached.name() == 'COMPLETED' ? ' bg-success' :
+                                      historyEntry.stateReached.name() == 'CANCELLED' ? ' bg-danger' :
+                                      historyEntry.stateReached.name() == 'IN_FLIGHT' ? ' bg-primary' :
+                                      historyEntry.stateReached.name() == 'ARRIVED' ? ' bg-info text-dark' :
+                                      historyEntry.stateReached.name() == 'CHECKED_IN' ? ' bg-warning text-dark' :
+                                      historyEntry.stateReached.name() == 'BAGGAGE_DROPPED' ? ' bg-secondary' :
+                                      ' bg-light text-dark'
+                                  }">
+                                BOOKED
+                            </span>
+            </td>
+
+            <td th:text="${#temporals.format(historyEntry.timestamp, 'yyyy-MM-dd HH:mm:ss')}">
+              2026-05-10 04:12:59
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Create Booking</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="mb-4">
+        <a th:href="@{/web/flights/search}" class="btn btn-outline-secondary btn-sm">&larr; Back to Search</a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h3 class="mb-0">Create New Booking</h3>
+        </div>
+
+        <div class="card-body">
+            <form th:action="@{/web/bookings}" method="post">
+                <input type="hidden" name="flightId" th:value="${flightId}"/>
+
+                <div class="mb-4">
+                    <h5>Flight Information</h5>
+                    <dl class="row mb-0">
+                        <dt class="col-sm-3">Flight</dt>
+                        <dd class="col-sm-9" th:text="${flight.flightNumber}">TP123</dd>
+
+                        <dt class="col-sm-3">Route</dt>
+                        <dd class="col-sm-9"
+                            th:text="${flight.departureAirportCode} + ' → ' + ${flight.arrivalAirportCode}">
+                            LIS → CDG
+                        </dd>
+
+                        <dt class="col-sm-3">Departure</dt>
+                        <dd class="col-sm-9" th:text="${flight.schedule.plannedDeparture}">08:00</dd>
+
+                        <dt class="col-sm-3">Arrival</dt>
+                        <dd class="col-sm-9" th:text="${flight.schedule.plannedArrival}">11:30</dd>
+                    </dl>
+                </div>
+
+                <div class="mb-4">
+                    <h5>Booking Details</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Travel Date</label>
+                            <input type="hidden" name="travelDate" th:value="${travelDate}"/>
+                            <p class="form-control-plaintext fw-semibold" th:text="${travelDate}">2026-01-01</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="travelClass" class="form-label">Travel Class</label>
+                            <select class="form-select" id="travelClass" name="travelClass">
+                                <option th:each="class : ${T(pt.unl.fct.iadi.airportmanagement.frontend.client.dto.TravelClass).values()}"
+                                        th:value="${class}"
+                                        th:text="${class}">
+                                    ECONOMY
+                                </option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="pricePaid" class="form-label">Price Paid (€)</label>
+                            <input type="number" step="0.01" class="form-control"
+                                   id="pricePaid" name="pricePaid" value="100.00" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <h5>Additional Passengers</h5>
+                    <p class="text-muted small">
+                        You are automatically included. Search for more passengers by email.
+                    </p>
+
+                    <div class="input-group mb-2">
+                        <input type="text" id="passenger-query" name="query"
+                               class="form-control" placeholder="Email or username">
+                        <button type="button" class="btn btn-outline-secondary"
+                                hx-get="/bookings/htmx/add-passenger"
+                                hx-include="#passenger-query"
+                                hx-target="#passenger-search-result"
+                                hx-swap="innerHTML">
+                            Add Passenger
+                        </button>
+                    </div>
+
+                    <div id="passenger-search-result" class="mb-2"></div>
+                    <div id="added-passengers" class="list-group"></div>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-success btn-lg">Confirm Booking</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

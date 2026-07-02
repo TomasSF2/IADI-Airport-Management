@@ -1,0 +1,189 @@
+### Global Variables
+@gateway = http://localhost:8080
+@apiKey = my-secret-api-key
+
+# --- TOKENS (Log in once and paste here) ---
+@adminToken = eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJhZG1pbiIsInJvbGVzIjpbIlJPTEVfQUlSUE9SVF9BRE1JTiJdLCJpYXQiOjE3Nzg0MzAzODgsImV4cCI6MTc3ODQzMzk4OH0.9iyr5E8ihPDtFYXqj0wnIMeir0HZP9-6IEkso2BahuKMiSn7aRpX1T5_IPdWyguJBigFpJ8rKWO15da1FJxQqg
+@agentToken = eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJhZ2VudDEiLCJyb2xlcyI6WyJST0xFX0NIRUNLSU5fQUdFTlQiXSwiaWF0IjoxNzc4NDMwNDA0LCJleHAiOjE3Nzg0MzQwMDR9.Lr9VBfHsTEYsoak0tBcKXNnm42UkoG7GpW3AmnkvlURChuXNx-KAuBRWYoLprveIpo99bBQpR8KbUpxtVlb2uw
+@airlineRepToken = eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJhaXJsaW5lX3JlcDEiLCJyb2xlcyI6WyJST0xFX0FJUkxJTkVfUkVQUkVTRU5UQVRJVkUiXSwiaWF0IjoxNzc4NDI5NzA5LCJleHAiOjE3Nzg0MzMzMDksImFpcmxpbmVJYXRhQ29kZSI6IlRQIn0.RxmywfmtjZnm3NscauySUeARUZB4_VjTwW12Hm2oOq98c5jLroufUSMrpfIOuSWmGCKDhCKsqJSxDWQMFeM1TA
+@passengerToken = eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJqb2huX2RvZSIsInJvbGVzIjpbIlJPTEVfUEFTU0VOR0VSIl0sImlhdCI6MTc3ODQyOTczMCwiZXhwIjoxNzc4NDMzMzMwLCJwYXNzZW5nZXJJZCI6ImM1ZDRkYjk2LTMzMDQtNDBiNS04ODAyLTRhZTU4NDE1MmQ3MyJ9.mfnhW8ZYGJKuHEuTzaPCq4Mzf9lLWo6V5rBu0MO0L7Lu0006cOfnZbc635N091LXzfS85VO8jfjn-K9Rr6yHLg
+
+# --- IDs for testing (Update these after running search requests) ---
+# Flight: LIS to BCN (Initial Data)
+@flightId = 48835bd2-6ab9-4806-b6b0-de223a470b51
+# Passenger: John Doe (Simulated or initial)
+@passengerId = 10000000-0000-0000-0000-000000000001
+# Booking 2 (Confirmed, no seat assigned for Ticket 3)
+@bookingId = d404b72d-ef97-46a3-8350-ad331ef4d8a9
+@ticketId = 84209db4-3e52-4d6d-96fc-b37d939f37f9
+@journeyId = <paste_journey_id_here>
+@aircraftTypeId = 20000000-0000-0000-0000-000000000001
+
+###############################################################################
+### 1. AUTHENTICATION (Run these first to get tokens)
+###############################################################################
+
+### Login as Admin
+POST {{gateway}}/auth/login
+X-Api-Key: {{apiKey}}
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "password"
+}
+
+### Login as Airline Representative
+POST {{gateway}}/auth/login
+X-Api-Key: {{apiKey}}
+Content-Type: application/json
+
+{
+  "username": "airline_rep1",
+  "password": "password"
+}
+
+### Login as Check-in Agent
+POST {{gateway}}/auth/login
+X-Api-Key: {{apiKey}}
+Content-Type: application/json
+
+{
+  "username": "agent1",
+  "password": "password"
+}
+
+### Login as Passenger (Simulated OAuth2)
+POST {{gateway}}/auth/oauth2
+X-Api-Key: {{apiKey}}
+Content-Type: application/json
+
+{
+  "provider": "github",
+  "providerId": "12345",
+  "email": "passenger@example.com",
+  "name": "John Doe",
+  "preferredUsername": "john_doe"
+}
+
+###############################################################################
+### 2. PASSENGER ROLE (Flights, Bookings, Journeys)
+###############################################################################
+
+### Search Flights (LIS to BCN)
+GET {{gateway}}/flights?origin=LIS&destination=BCN&travelDate=2026-05-20
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{passengerToken}}
+
+### Create a New Booking
+POST {{gateway}}/bookings
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{passengerToken}}
+Content-Type: application/json
+
+{
+  "flightId": "{{flightId}}",
+  "travelDate": "2026-05-20",
+  "passengerIds": []
+}
+
+### List My Bookings
+GET {{gateway}}/bookings
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{passengerToken}}
+
+### View My Journey History
+GET {{gateway}}/journeys
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{passengerToken}}
+
+### View Journey Details
+GET {{gateway}}/journeys/{{journeyId}}
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{passengerToken}}
+
+### Cancel My Booking
+DELETE {{gateway}}/bookings/{{bookingId}}
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{passengerToken}}
+
+
+###############################################################################
+### 3. AIRLINE REPRESENTATIVE ROLE (Fleet & Flight Creation)
+###############################################################################
+
+### List Aircraft Types for My Airline (e.g., TP)
+GET {{gateway}}/airlines/TP/aircraft-types
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{airlineRepToken}}
+
+### Create a New Flight
+POST {{gateway}}/flights
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{airlineRepToken}}
+Content-Type: application/json
+
+{
+  "flightNumber": "TP543",
+  "airlineIataCode": "TP",
+  "aircraftTypeId": "{{aircraftTypeId}}",
+  "departureAirportCode": "LIS",
+  "arrivalAirportCode": "CDG",
+  "status": "SCHEDULED",
+  "schedule": {
+    "plannedDeparture": "08:00:00",
+    "plannedArrival": "11:00:00",
+    "daysOfOperations": ["MONDAY", "WEDNESDAY", "FRIDAY"]
+  },
+  "amenityIds": []
+}
+
+
+###############################################################################
+### 4. CHECK-IN AGENT ROLE (Passenger & Booking Management)
+###############################################################################
+
+### List All Registered Passengers
+GET {{gateway}}/passengers
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{agentToken}}
+
+### Search for a Specific Passenger
+GET {{gateway}}/passengers/search?email=passenger@example.com
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{agentToken}}
+
+### Search All Bookings (by Passenger Email)
+GET {{gateway}}/bookings?passengerEmail=passenger@example.com
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{agentToken}}
+
+### Assign Seat / Check-in (Issue Ticket)
+PATCH {{gateway}}/bookings/{{bookingId}}/tickets/{{ticketId}}
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{agentToken}}
+Content-Type: application/json
+
+{
+  "seatNumber": "14C"
+}
+
+
+###############################################################################
+### 5. AIRPORT ADMIN ROLE (Operational Control)
+###############################################################################
+
+### Update Flight Status (e.g., to DEPARTED)
+PATCH {{gateway}}/flights/{{flightId}}?status=DEPARTED
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{adminToken}}
+
+### List All Airports (Config Data)
+GET {{gateway}}/flights/airports
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{adminToken}}
+
+### List All Amenities (Catalog)
+GET {{gateway}}/flights/amenities
+X-Api-Key: {{apiKey}}
+Authorization: Bearer {{adminToken}}

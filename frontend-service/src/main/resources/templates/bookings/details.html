@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Booking Details</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="mb-4">
+        <a
+                th:href="@{/web/bookings/my}"
+                class="btn btn-outline-secondary btn-sm">
+            &larr; Back to My Bookings
+        </a>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+            <h3 class="mb-0">Booking Details</h3>
+            <span th:text="${booking.status}" 
+                  th:classappend="${booking.status.name() == 'CONFIRMED' ? 'badge bg-success' : (booking.status.name() == 'CANCELLED' ? 'badge bg-danger' : 'badge bg-info')}">
+                Status
+            </span>
+        </div>
+        <div class="card-body">
+            <div class="row mb-3">
+                <div class="col-sm-3 fw-bold">Booking ID:</div>
+                <div class="col-sm-9" th:text="${booking.id}">ID-HERE</div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-sm-3 fw-bold">Travel Date:</div>
+                <div class="col-sm-9" th:text="${booking.travelDate}">2026-05-04</div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-sm-3 fw-bold">Flight:</div>
+                <div class="col-sm-9" th:text="${flight.flightNumber}">FLIGHT-NUMBER</div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-sm-3 fw-bold">Route:</div>
+                <div class="col-sm-9" th:text="${flight.departureAirportCode} + ' to ' + ${flight.arrivalAirportCode}">LIS to CDG</div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-sm-3 fw-bold">Departure Time:</div>
+                <div class="col-sm-9" th:text="${flight.schedule.plannedDeparture}">08:00</div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-sm-3 fw-bold">Arrival Time:</div>
+                <div class="col-sm-9" th:text="${flight.schedule.plannedArrival}">11:30</div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-sm-3 fw-bold">Created At:</div>
+                <div class="col-sm-9" th:text="${#temporals.format(booking.createdAt, 'yyyy-MM-dd HH:mm')}">2026-05-03 10:00</div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-sm-3 fw-bold">Created By:</div>
+                <div class="col-sm-9" th:text="${booking.createdByUsername}">Username</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-secondary text-white">
+            <h4 class="mb-0">Tickets</h4>
+        </div>
+        <div class="card-body">
+            <table class="table table-hover">
+                <thead>
+                <tr>
+                    <th>Passenger</th>
+                    <th>Class</th>
+                    <th>Seat</th>
+                    <th>Price Paid</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="ticket : ${booking.tickets}">
+                    <td th:with="p=${passengersMap[ticket.passengerId]}">
+                        <span th:if="${p != null}" th:text="${p.name}">Name</span>
+                        <small th:if="${p != null}" class="text-muted d-block" th:text="${p.email}">email</small>
+                        <span th:if="${p == null}" class="text-muted font-monospace small" th:text="${ticket.passengerId}">ID</span>
+                    </td>
+                    <td th:text="${ticket.travelClass}">ECONOMY</td>
+                    <td th:text="${ticket.seatNumber ?: 'Not assigned'}">A1</td>
+                    <td th:text="${ticket.pricePaid + ' €'}">100.00 €</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div
+            class="mt-4"
+            th:if="${booking.status.name() == 'CONFIRMED'}"
+    >
+        <form th:action="@{/web/bookings/{id}(id=${booking.id})}"
+              method="post" 
+              onsubmit="return confirm('Are you sure you want to cancel this booking?');">
+            <input type="hidden" name="_method" value="DELETE"/>
+            <button type="submit" class="btn btn-danger">Cancel Booking</button>
+        </form>
+    </div>
+</div>
+</body>
+</html>

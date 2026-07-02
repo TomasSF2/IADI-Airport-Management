@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Check-in Management</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <h1>Check-in Operations</h1>
+    <div class="row">
+        <div class="col-md-6">
+            <h3>Look up Booking</h3>
+            <form th:action="@{/web/admin/checkin/booking-search}" method="get" class="mb-4">
+                <div class="mb-2">
+                    <input type="text" name="flightId" class="form-control" placeholder="Flight ID">
+                </div>
+
+                <div class="row g-2 mb-2">
+                    <div class="col">
+                        <input type="text" name="passengerId" class="form-control" placeholder="Passenger ID">
+                    </div>
+
+                    <div class="col-auto d-flex align-items-center">OR</div>
+
+                    <div class="col">
+                        <input type="text" name="passengerEmail" class="form-control" placeholder="Passenger Email">
+                    </div>
+                </div>
+
+                <div class="row g-2">
+                    <div class="col">
+                        <input type="date" name="travelDate" class="form-control" placeholder="Travel Date">
+                    </div>
+                    <div class="col-auto">
+                        <button class="btn btn-outline-secondary" type="submit">Search</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="col-md-6">
+            <h3>Look up Passenger</h3>
+            <form th:action="@{/web/admin/checkin/passenger-search}" method="get" class="mb-4">
+                <div class="row g-2">
+                    <div class="col">
+                        <input type="text" name="name" class="form-control" placeholder="Passenger Name">
+                    </div>
+
+                    <div class="col">
+                        <input type="text" name="email" class="form-control" placeholder="Passenger Email">
+                    </div>
+
+                    <div class="col-auto">
+                        <button class="btn btn-outline-secondary" type="submit">Search</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div th:if="${passengers != null}" class="mt-4">
+        <h4>Search Results</h4>
+        <table class="table">
+            <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Action</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="p : ${passengers}">
+                <td th:text="${p.name}">John Doe</td>
+                <td th:text="${p.email}">john@example.com</td>
+                <td>
+                    <a th:href="@{/web/admin/passengers/{id}(id=${p.id})}" class="btn btn-primary btn-sm">View Profile</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div th:if="${bookings_list != null}" class="mt-4">
+        <h4>Booking Search Results</h4>
+        <table class="table">
+            <thead>
+            <tr>
+                <th>Booking ID</th>
+                <th>Travel Date</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="b : ${bookings_list}">
+                <td th:text="${b.id}">ID</td>
+                <td th:text="${b.travelDate}">Date</td>
+                <td th:text="${b.status}">Status</td>
+                <td>
+                    <a th:href="@{/web/admin/checkin/details/{id}(id=${b.id})}" class="btn btn-primary btn-sm">Manage</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div th:if="${booking != null}">
+        <h4>Booking: <span th:text="${booking.reference}"></span></h4>
+        <table class="table">
+            <thead>
+            <tr>
+                <th>Passenger</th>
+                <th>Seat</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="p : ${booking.passengers}">
+                <td th:text="${p.name}">John Doe</td>
+                <td th:text="${p.seat ?: 'Not Assigned'}">12A</td>
+                <td th:text="${p.checkedIn ? 'Checked In' : 'Pending'}">Pending</td>
+                <td>
+                    <form th:if="${!p.checkedIn}" th:action="@{/admin/checkin}" method="post">
+                        <input type="hidden" name="bookingId" th:value="${booking.id}">
+                        <input type="hidden" name="passengerId" th:value="${p.id}">
+                        <input type="text" name="seat" placeholder="Seat" required>
+                        <button type="submit" class="btn btn-primary btn-sm">Check-in</button>
+                    </form>
+                    <span th:if="${p.checkedIn}" class="badge bg-success">Done</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

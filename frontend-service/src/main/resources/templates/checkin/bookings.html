@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Booking Lookup</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <h2>Booking Lookup</h2>
+    <p class="text-muted">Search for bookings by passenger, flight, or status.</p>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form th:action="@{/web/checkin/bookings}" method="get">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-3">
+                        <label for="passengerId" class="form-label">Passenger ID</label>
+                        <input type="text"
+                               class="form-control"
+                               id="passengerId"
+                               name="passengerId"
+                               th:value="${searchPassengerId}"
+                               placeholder="UUID"
+                        >
+                    </div>
+
+                    <div class="col-md-3">
+                        <label for="passengerEmail" class="form-label">Passenger Email</label>
+                        <input type="text"
+                               class="form-control"
+                               id="passengerEmail"
+                               name="passengerEmail"
+                               th:value="${searchPassengerEmail}"
+                               placeholder="email@example.com"
+                        >
+                    </div>
+
+                    <div class="col-md-2">
+                        <label for="flightId" class="form-label">Flight ID</label>
+                        <input type="text"
+                               class="form-control"
+                               id="flightId"
+                               name="flightId"
+                               th:value="${searchFlightId}"
+                               placeholder="UUID"
+                        >
+                    </div>
+
+                    <div class="col-md-2">
+                        <label for="travelDate" class="form-label">Travel Date</label>
+                        <input type="date"
+                               class="form-control"
+                               id="travelDate"
+                               name="travelDate"
+                               th:value="${searchTravelDate}"
+                        >
+                    </div>
+
+                    <div class="col-md-2">
+                        <label for="status" class="form-label">Status</label>
+                        <select class="form-select" id="status" name="status">
+                            <option value="">Any</option>
+                            <option th:each="s : ${statuses}"
+                                    th:value="${s.name}"
+                                    th:text="${s.name}"
+                                    th:selected="${s.name == searchStatus}">
+                            </option>
+                        </select>
+                    </div>
+                    <div class="col-12 text-end">
+                        <button type="submit" class="btn btn-primary px-4">Search</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div th:if="${bookings != null}">
+        <div th:if="${bookings.empty}" class="alert alert-info">
+            No bookings found matching your search criteria.
+        </div>
+
+        <div th:if="${!bookings.empty}">
+            <h5 class="mb-3">
+                Results (<span th:text="${#lists.size(bookings)}">0</span> found)
+            </h5>
+
+            <div class="table-responsive">
+                <table class="table table-hover table-bordered align-middle">
+                    <thead class="table-dark">
+                    <tr>
+                        <th>Booking ID</th>
+                        <th>Flight ID</th>
+                        <th>Travel Date</th>
+                        <th>Created By</th>
+                        <th>Status</th>
+                        <th>Passengers</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    <tr th:each="booking : ${bookings}">
+                        <td class="text-monospace small" th:text="${booking.id}">uuid</td>
+                        <td class="text-monospace small" th:text="${booking.flightId}">uuid</td>
+                        <td th:text="${booking.travelDate}">2026-01-01</td>
+                        <td th:text="${booking.createdByUsername}">user</td>
+                        <td>
+                            <span th:text="${booking.status}"
+                                  th:classappend="${booking.status.name() == 'CONFIRMED'} ? 'badge bg-success' : (${booking.status.name() == 'CANCELLED'} ? 'badge bg-danger' : 'badge bg-primary')">
+                                CONFIRMED
+                            </span>
+                        </td>
+                        <td th:text="${#lists.size(booking.passengerIds)}">1</td>
+                        <td>
+                            <a th:href="@{/web/checkin/bookings/{id}(id=${booking.id})}"
+                               class="btn btn-sm btn-outline-primary">View</a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

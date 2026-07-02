@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Passenger Details</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="mb-3">
+        <a th:href="@{/web/checkin/passengers}" class="btn btn-outline-secondary btn-sm">&larr; Back to Passenger Lookup</a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">Passenger Details</h4>
+        </div>
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-3">Name</dt>
+                <dd class="col-sm-9" th:text="${passenger.name}">John Doe</dd>
+
+                <dt class="col-sm-3">Email</dt>
+                <dd class="col-sm-9" th:text="${passenger.email}">john@example.com</dd>
+
+                <dt class="col-sm-3">Passenger ID</dt>
+                <dd class="col-sm-9 text-monospace" th:text="${passenger.id}">uuid</dd>
+            </dl>
+        </div>
+        <div class="card-footer">
+            <a th:href="@{/web/checkin/bookings(passengerId=${passenger.id})}"
+               class="btn btn-outline-secondary btn-sm">View Bookings</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

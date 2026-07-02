@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>My Journeys</title>
+</head>
+<body>
+<div layout:fragment="content">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>My Journeys</h1>
+    </div>
+
+    <div th:if="${#lists.isEmpty(journeys)}" class="alert alert-info">
+        You don't have any journeys yet.
+    </div>
+
+    <div th:unless="${#lists.isEmpty(journeys)}" class="table-responsive">
+        <table class="table table-striped table-hover shadow-sm">
+            <thead class="table-dark">
+            <tr>
+                <th>Travel Date</th>
+                <th>Flight</th>
+                <th>Status</th>
+                <th>Created At</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            <tr th:each="journey : ${journeys}">
+                <td th:text="${journey.travelDate}">2026-05-02</td>
+
+                <td>
+                    <span th:if="${journey.flightNumber != null}"
+                          th:text="${journey.flightNumber}">
+                        TP101
+                    </span>
+
+                    <span th:unless="${journey.flightNumber != null}"
+                          th:text="${journey.flightId}">
+                        Flight ID
+                    </span>
+                </td>
+
+                <td>
+                    <span th:text="${journey.status}"
+                          class="badge"
+                          th:classappend="${
+                              journey.status.name() == 'COMPLETED' ? ' bg-success' :
+                              journey.status.name() == 'CANCELLED' ? ' bg-danger' :
+                              journey.status.name() == 'IN_FLIGHT' ? ' bg-primary' :
+                              journey.status.name() == 'ARRIVED' ? ' bg-info text-dark' :
+                              journey.status.name() == 'CHECKED_IN' ? ' bg-warning text-dark' :
+                              journey.status.name() == 'BAGGAGE_DROPPED' ? ' bg-secondary' :
+                              ' bg-light text-dark'
+                          }">
+                        Status
+                    </span>
+                </td>
+
+                <td th:text="${#temporals.format(journey.createdAt, 'yyyy-MM-dd HH:mm:ss')}">
+                    yyyy-MM-dd HH:mm:ss
+                </td>
+                <td>
+                    <a th:href="@{/web/journeys/{id}(id=${journey.id})}"
+                       class="btn btn-sm btn-info">
+                        Details
+                    </a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+</body>
+</html>
