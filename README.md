@@ -1,5 +1,7 @@
 # Airport Management System
 
+Final grade: 17.6
+
 ## Team Members and Contributions
 - Alexandre Peres - 70004
 - Tomás Ferreira - 73079
